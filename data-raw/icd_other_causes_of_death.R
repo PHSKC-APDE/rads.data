@@ -22,6 +22,8 @@
 #         - Causes with source "CDC 113 COD" are NOT in the CSV. They are built below
 #           from icd_nchs113causes so that each definition lives in one place.
 #
+#         - Every cause here is matched ONLY against the underlying cause of death.
+#
 #         - Run from the root of the rads.data repo.
 
 # Set up ----

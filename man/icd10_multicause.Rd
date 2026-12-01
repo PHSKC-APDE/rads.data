@@ -11,9 +11,10 @@ definition, with seven columns:
 \item \code{cause_name}: name of the multicause death definition (e.g., \code{"Opioid"})
 \item \code{underlying_contributing}: whether the code is an \code{"underlying"} or
 \code{"contributing"} cause
-\item \code{icd10}: the expanded 4-character ICD-10 code (e.g., \code{"X400"}, \code{"T400"})
+\item \code{icd10}: the expanded 4-character ICD-10 code (e.g., \code{"X400"}, \code{"T400"}),
+or \code{"ANY"} for a definition that accepts any underlying cause
 \item \code{orig.coding}: the code or code range as originally specified in the
-definition (e.g., \code{"X40-X44"}, \code{"T40.0"}). A 3-character code includes all
+definition (e.g., \code{"X40-X44"}, \code{"T40.0"}, \code{"ANY"}). A 3-character code includes all
 of its 4-character subcodes (e.g., \code{"X40"} includes \code{X400} through \code{X409}).
 \item \code{description}: a plain-language label for \code{orig.coding} (e.g.,
 \code{"Unintentional poisoning"}, \code{"Heroin"})
@@ -28,6 +29,9 @@ must be present. It is \code{NA} for \code{"underlying"} rows.
 \item CDC National Vital Statistics System guidance on drug overdose deaths
 and ICD-10 coding standards for mortality data.
 \item CDC MMWR stimulant overdose definition (rads issue #488)
+\item WA DOH CHAT "Special Code Sets" workbook, \code{CO_Death} worksheet (carbon
+monoxide), which follows the CDC Environmental Public Health Tracking Network
+Nationally Consistent Data Measures
 }
 }
 \usage{
@@ -39,10 +43,37 @@ Used for identifying deaths such as opioid-related mortality where both the
 underlying cause (e.g., poisoning) and contributing cause (e.g., specific substance)
 must be present.
 }
+\details{
+\strong{\code{"ANY"} underlying cause:} a definition can accept every underlying cause of
+death. It then has one \code{"underlying"} row with \code{icd10 == "ANY"} and
+\code{orig.coding == "ANY"}, and only its contributing codes decide whether a death
+counts. For example, \code{"Carbon Monoxide"} counts every death with T58 (toxic
+effect of carbon monoxide) in a contributing cause field. \code{"ANY"} is never used
+for contributing codes.
+
+\strong{Carbon monoxide definitions} follow the WA DOH CHAT \code{CO_Death} definition,
+which splits carbon monoxide deaths (T58 in a contributing cause field) by
+the underlying cause:
+\itemize{
+\item \verb{Carbon Monoxide}: any underlying cause (all carbon monoxide deaths)
+\item \verb{Carbon Monoxide Unintentional Fire}: X00-X09
+\item \verb{Carbon Monoxide Unintentional Non-Fire}: X47
+\item \verb{Carbon Monoxide Intentional}: X60-Y09, Y35, Y36
+}
+
+CHAT also has an "Unknown" group: T58 with any other underlying cause. You
+can calculate it as \verb{Carbon Monoxide} minus the sum of the three groups
+above, which do not overlap.
+
+These definitions replace \code{CO_Death} in \link{icd_other_causes_of_death}, which was
+removed in v1.0.29 because it ignored the contributing causes.
+}
 \note{
 Includes definitions for opioid-related (\code{Opioid}, \code{Heroin},
 \verb{Natural Semisynthetic Opioid}, \code{Methadone}, \verb{Synthetic Opioid},
-\verb{Prescription Opioid}), \code{Cocaine}, \code{Psychostimulant}, and \code{Stimulant} deaths.
+\verb{Prescription Opioid}), \code{Cocaine}, \code{Psychostimulant}, \code{Stimulant}, and
+carbon monoxide (\verb{Carbon Monoxide}, \verb{Carbon Monoxide Unintentional Fire},
+\verb{Carbon Monoxide Unintentional Non-Fire}, \verb{Carbon Monoxide Intentional}) deaths.
 \code{Psychostimulant} matches the WA DOH definition (T43.6 only), whereas
 \code{Stimulant} combines cocaine (T40.5) and psychostimulants with abuse
 potential (T43.6).
