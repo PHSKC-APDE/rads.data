@@ -288,10 +288,11 @@
 #'
 #' @description
 #' ICD-10 definitions of causes of death that are of interest for systematic
-#' analyses, but are not included in the CDC 113 Causes of Death
-#' ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
-#' It includes causes such as carbon monoxide deaths, drug related deaths, heat
-#' stress deaths, etc.
+#' analyses, but are not available as single causes in the CDC 113 Causes of
+#' Death ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
+#' It includes alcohol and drug related deaths, as well as broad groups such as
+#' cancer and heart disease. Every cause is matched against the underlying cause
+#' of death only.
 #'
 #' One row per cause, with the `icd10` column summarizing the codes for each cause.
 #' [icd_other_causes_of_death] has the same information with one row per
@@ -304,12 +305,22 @@
 #' [icd_other_causes_of_death] table in v1.0.27:
 #' - **DOH causes** (`source == "DOH"`): DOH lists most codes one at a time. These
 #'   lists were summarized into ranges. Consecutive codes became a range (e.g.,
-#'   `F11.1, F11.2, F11.3` became `F11.1-F11.3`) and a complete set of subcodes
-#'   became the 3-character code (e.g., `T67.0` to `T67.9` became `T67`). **The
+#'   `K70.0, K70.1, K70.2` became `K70.0-K70.2`) and a complete set of subcodes
+#'   became the 3-character code (e.g., `F10.0` to `F10.9` became `F10`). **The
 #'   summaries do not appear in any DOH document.**
 #' - **CDC causes** (`source == "CDC"`): the codes are shown as the CDC wrote them.
 #' - **CDC 113 causes** (`source == "CDC 113 COD"`): combinations of causes in
-#'   [icd_nchs113causes], shown as the CDC wrote them.
+#'   [icd_nchs113causes], shown as the CDC wrote them. See the note below.
+#'
+#' **What `"CDC 113 COD"` means.** These causes are **not** rows of
+#' [icd_nchs113causes] and are not returned by `rads::death_113_count()`. They
+#' are built by combining detailed causes from that table, e.g.,
+#' `"Influenza/pneumonia"` = `"Influenza"` + `"Pneumonia"`. The combined codes
+#' match the broader NCHS groups that contain those detailed causes (e.g.,
+#' "Influenza and pneumonia (J09-J18)"). [icd_nchs113causes] only has the detailed
+#' causes, so these groups are provided here to count them in one step. The same
+#' is true of `"Cancer"` ("Malignant neoplasms (C00-C97)") and `"Heart disease"`
+#' ("Diseases of heart"), whose source is `"CDC"`.
 #'
 #' Every summary was checked by expanding it back to 4-character codes. The result
 #' matched the v1.0.27 long table exactly.
@@ -323,9 +334,26 @@
 #' "CDC 113 COD" causes are not in the CSV because the script builds them from
 #' [icd_nchs113causes].
 #'
-#' @format A data.table with 12 rows and three variables:
+#' **Four DOH causes were removed in v1.0.29.** Three need codes in the
+#' contributing cause fields, which this table cannot use, and the fourth was a
+#' duplicate:
+#' - `CO_Death`: needs T58 (toxic effect of carbon monoxide) in a contributing
+#'   field. T58 is never an underlying cause, so `CO_Death` counted every suicide
+#'   and homicide, whatever the mechanism. Use `"Carbon Monoxide"` (and its intent
+#'   groups) in [icd10_multicause].
+#' - `Opioid_Death`: needs opioid codes (F11, T40) in a contributing field with an
+#'   underlying cause of X42 or X44. Matched against the underlying cause alone, it
+#'   only found deaths with an underlying cause of F11. Use the CDC definition,
+#'   `"Opioid"`, in [icd10_multicause].
+#' - `HeatStress_Death`: needs T67 or X30 anywhere on the record, between May 1 and
+#'   September 30, and excludes deaths with W92. Only X30 could match the
+#'   underlying cause. No replacement is provided.
+#' - `Drug_Death`: identical to `"Drug-induced"` except for T40 codes, which are
+#'   never an underlying cause (the DOH workbook says so). Use `"Drug-induced"`.
+#'
+#' @format A data.table with 8 rows and three variables:
 #' - `cause.of.death`: name of the cause
-#' - `icd10`: the ICD-10 codes and code ranges that define the cause (e.g., `"T67, X30"`)
+#' - `icd10`: the ICD-10 codes and code ranges that define the cause (e.g., `"I00-I09, I11, I13, I20-I51"`)
 #' - `source`: where the definition came from (`"CDC"`, `"DOH"`, or `"CDC 113 COD"`)
 #'
 #' @source Created by `/data-raw/icd_other_causes_of_death.R` from
@@ -348,10 +376,11 @@
 #'
 #' @description
 #' ICD-10 definitions of causes of death that are of interest for systematic
-#' analyses, but are not included in the CDC 113 Causes of Death
-#' ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
-#' It includes causes such as carbon monoxide deaths, drug related deaths, heat
-#' stress deaths, etc.
+#' analyses, but are not available as single causes in the CDC 113 Causes of
+#' Death ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
+#' It includes alcohol and drug related deaths, as well as broad groups such as
+#' cancer and heart disease. Every cause is matched against the underlying cause
+#' of death only.
 #'
 #' One row per 4-character ICD-10 code. [icd_other_causes_of_death_display] has
 #' the same information with one row per cause.
@@ -361,9 +390,9 @@
 #' `/data-raw/icd_other_causes_of_death_display.csv`, which is the source of truth.
 #' To add or change a cause, edit the CSV, not this table. See
 #' [icd_other_causes_of_death_display] for details, including how the DOH codes were
-#' summarized.
+#' summarized, what `"CDC 113 COD"` means, and which causes were removed in v1.0.29.
 #'
-#' @format A data.table with 3,063 rows and four variables:
+#' @format A data.table with 2,113 rows and four variables:
 #' - `cause.of.death`: name of the cause
 #' - `orig.coding`: the code or code range from [icd_other_causes_of_death_display]
 #'   that includes `icd10` (e.g., `"F11.1-F11.5"`). Since v1.0.28, DOH codes are
@@ -636,14 +665,38 @@
 #' underlying cause (e.g., poisoning) and contributing cause (e.g., specific substance)
 #' must be present.
 #'
+#' @details
+#' **`"ANY"` underlying cause:** a definition can accept every underlying cause of
+#' death. It then has one `"underlying"` row with `icd10 == "ANY"` and
+#' `orig.coding == "ANY"`, and only its contributing codes decide whether a death
+#' counts. For example, `"Carbon Monoxide"` counts every death with T58 (toxic
+#' effect of carbon monoxide) in a contributing cause field. `"ANY"` is never used
+#' for contributing codes.
+#'
+#' **Carbon monoxide definitions** follow the WA DOH CHAT `CO_Death` definition,
+#' which splits carbon monoxide deaths (T58 in a contributing cause field) by
+#' the underlying cause:
+#' - `Carbon Monoxide`: any underlying cause (all carbon monoxide deaths)
+#' - `Carbon Monoxide Unintentional Fire`: X00-X09
+#' - `Carbon Monoxide Unintentional Non-Fire`: X47
+#' - `Carbon Monoxide Intentional`: X60-Y09, Y35, Y36
+#'
+#' CHAT also has an "Unknown" group: T58 with any other underlying cause. You
+#' can calculate it as `Carbon Monoxide` minus the sum of the three groups
+#' above, which do not overlap.
+#'
+#' These definitions replace `CO_Death` in [icd_other_causes_of_death], which was
+#' removed in v1.0.29 because it ignored the contributing causes.
+#'
 #' @format A data.table with one row per ICD-10 code per multicause death
 #'   definition, with seven columns:
 #'   - `cause_name`: name of the multicause death definition (e.g., `"Opioid"`)
 #'   - `underlying_contributing`: whether the code is an `"underlying"` or
 #'     `"contributing"` cause
-#'   - `icd10`: the expanded 4-character ICD-10 code (e.g., `"X400"`, `"T400"`)
+#'   - `icd10`: the expanded 4-character ICD-10 code (e.g., `"X400"`, `"T400"`),
+#'     or `"ANY"` for a definition that accepts any underlying cause
 #'   - `orig.coding`: the code or code range as originally specified in the
-#'     definition (e.g., `"X40-X44"`, `"T40.0"`). A 3-character code includes all
+#'     definition (e.g., `"X40-X44"`, `"T40.0"`, `"ANY"`). A 3-character code includes all
 #'     of its 4-character subcodes (e.g., `"X40"` includes `X400` through `X409`).
 #'   - `description`: a plain-language label for `orig.coding` (e.g.,
 #'     `"Unintentional poisoning"`, `"Heroin"`)
@@ -653,7 +706,9 @@
 #'
 #' @note Includes definitions for opioid-related (`Opioid`, `Heroin`,
 #'   `Natural Semisynthetic Opioid`, `Methadone`, `Synthetic Opioid`,
-#'   `Prescription Opioid`), `Cocaine`, `Psychostimulant`, and `Stimulant` deaths.
+#'   `Prescription Opioid`), `Cocaine`, `Psychostimulant`, `Stimulant`, and
+#'   carbon monoxide (`Carbon Monoxide`, `Carbon Monoxide Unintentional Fire`,
+#'   `Carbon Monoxide Unintentional Non-Fire`, `Carbon Monoxide Intentional`) deaths.
 #'   `Psychostimulant` matches the WA DOH definition (T43.6 only), whereas
 #'   `Stimulant` combines cocaine (T40.5) and psychostimulants with abuse
 #'   potential (T43.6).
@@ -668,6 +723,9 @@
 #'   - CDC National Vital Statistics System guidance on drug overdose deaths
 #'   and ICD-10 coding standards for mortality data.
 #'   - CDC MMWR stimulant overdose definition (rads issue #488)
+#'   - WA DOH CHAT "Special Code Sets" workbook, `CO_Death` worksheet (carbon
+#'   monoxide), which follows the CDC Environmental Public Health Tracking Network
+#'   Nationally Consistent Data Measures
 #'
 #' @references
 #' - [A Brief Introduction to ICD-10 Death Codes](https://github.com/PHSKC-APDE/rads.data/wiki/ICD-10)
