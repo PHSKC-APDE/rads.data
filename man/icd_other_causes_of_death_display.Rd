@@ -5,10 +5,10 @@
 \alias{icd_other_causes_of_death_display}
 \title{Other Causes of Death (display)}
 \format{
-A data.table with 11 rows and three variables:
+A data.table with 8 rows and three variables:
 \itemize{
 \item \code{cause.of.death}: name of the cause
-\item \code{icd10}: the ICD-10 codes and code ranges that define the cause (e.g., \code{"T67, X30"})
+\item \code{icd10}: the ICD-10 codes and code ranges that define the cause (e.g., \code{"I00-I09, I11, I13, I20-I51"})
 \item \code{source}: where the definition came from (\code{"CDC"}, \code{"DOH"}, or \code{"CDC 113 COD"})
 }
 }
@@ -23,11 +23,11 @@ icd_other_causes_of_death_display
 }
 \description{
 ICD-10 definitions of causes of death that are of interest for systematic
-analyses, but are not included in the CDC 113 Causes of Death
-(\link{icd_nchs113causes}) or the injury matrix (\link{icd10_death_injury_matrix}).
-It includes causes such as alcohol related deaths, drug related deaths, heat
-stress deaths, etc. Every cause is matched against the underlying cause of
-death only.
+analyses, but are not available as single causes in the CDC 113 Causes of
+Death (\link{icd_nchs113causes}) or the injury matrix (\link{icd10_death_injury_matrix}).
+It includes alcohol and drug related deaths, as well as broad groups such as
+cancer and heart disease. Every cause is matched against the underlying cause
+of death only.
 
 One row per cause, with the \code{icd10} column summarizing the codes for each cause.
 \link{icd_other_causes_of_death} has the same information with one row per
@@ -41,13 +41,23 @@ the \code{icd10} summaries were created in rads.data v1.0.28 from the long
 \itemize{
 \item \strong{DOH causes} (\code{source == "DOH"}): DOH lists most codes one at a time. These
 lists were summarized into ranges. Consecutive codes became a range (e.g.,
-\verb{F11.1, F11.2, F11.3} became \code{F11.1-F11.3}) and a complete set of subcodes
-became the 3-character code (e.g., \code{T67.0} to \code{T67.9} became \code{T67}). \strong{The
+\verb{K70.0, K70.1, K70.2} became \code{K70.0-K70.2}) and a complete set of subcodes
+became the 3-character code (e.g., \code{F10.0} to \code{F10.9} became \code{F10}). \strong{The
 summaries do not appear in any DOH document.}
 \item \strong{CDC causes} (\code{source == "CDC"}): the codes are shown as the CDC wrote them.
 \item \strong{CDC 113 causes} (\code{source == "CDC 113 COD"}): combinations of causes in
-\link{icd_nchs113causes}, shown as the CDC wrote them.
+\link{icd_nchs113causes}, shown as the CDC wrote them. See the note below.
 }
+
+\strong{What \code{"CDC 113 COD"} means.} These causes are \strong{not} rows of
+\link{icd_nchs113causes} and are not returned by \code{rads::death_113_count()}. They
+are built by combining detailed causes from that table, e.g.,
+\code{"Influenza/pneumonia"} = \code{"Influenza"} + \code{"Pneumonia"}. The combined codes
+match the broader NCHS groups that contain those detailed causes (e.g.,
+"Influenza and pneumonia (J09-J18)"). \link{icd_nchs113causes} only has the detailed
+causes, so these groups are provided here to count them in one step. The same
+is true of \code{"Cancer"} ("Malignant neoplasms (C00-C97)") and \code{"Heart disease"}
+("Diseases of heart"), whose source is \code{"CDC"}.
 
 Every summary was checked by expanding it back to 4-character codes. The result
 matched the v1.0.27 long table exactly.
@@ -61,11 +71,24 @@ includes \code{X400} to \code{X409}) and \code{F11.1} is the same as \code{F111}
 "CDC 113 COD" causes are not in the CSV because the script builds them from
 \link{icd_nchs113causes}.
 
-\strong{\code{CO_Death} was removed in v1.0.29.} The DOH definition needs T58 (toxic
-effect of carbon monoxide) in a contributing cause field, and T58 is never an
-underlying cause. Matched against the underlying cause alone, \code{CO_Death}
-counted every suicide and homicide, whatever the mechanism. Carbon monoxide
-deaths are now in \link{icd10_multicause} (e.g., \code{"Carbon Monoxide"}).
+\strong{Four DOH causes were removed in v1.0.29.} Three need codes in the
+contributing cause fields, which this table cannot use, and the fourth was a
+duplicate:
+\itemize{
+\item \code{CO_Death}: needs T58 (toxic effect of carbon monoxide) in a contributing
+field. T58 is never an underlying cause, so \code{CO_Death} counted every suicide
+and homicide, whatever the mechanism. Use \code{"Carbon Monoxide"} (and its intent
+groups) in \link{icd10_multicause}.
+\item \code{Opioid_Death}: needs opioid codes (F11, T40) in a contributing field with an
+underlying cause of X42 or X44. Matched against the underlying cause alone, it
+only found deaths with an underlying cause of F11. Use the CDC definition,
+\code{"Opioid"}, in \link{icd10_multicause}.
+\item \code{HeatStress_Death}: needs T67 or X30 anywhere on the record, between May 1 and
+September 30, and excludes deaths with W92. Only X30 could match the
+underlying cause. No replacement is provided.
+\item \code{Drug_Death}: identical to \code{"Drug-induced"} except for T40 codes, which are
+never an underlying cause (the DOH workbook says so). Use \code{"Drug-induced"}.
+}
 }
 \references{
 \itemize{
