@@ -1,6 +1,5 @@
 "cause.of.death","icd10","source"
 "Alcohol_Death","E24.4, F10, G31.2, G62.1, G72.1, I42.6, K29.2, K70.0-K70.4, K70.9, K86.0, R78.0, X45, X65, Y15","DOH"
-"CO_Death","T58, X00-X09, X47, X60-Y09, Y35-Y36","DOH"
 "Cancer","C00-C97","CDC"
 "Chronic liver disease and cirrhosis","K70, K73-K74","CDC 113 COD"
 "Chronic lower respiratory disease","J40-J42, J43, J44, J47, J45-J46","CDC 113 COD"

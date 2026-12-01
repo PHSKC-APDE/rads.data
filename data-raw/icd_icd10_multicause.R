@@ -10,6 +10,11 @@
 #        2. Contributing Causes include any (or all) of the `contributing` codes,
 #           depending on `contributing_logic`
 #
+#        ** "ANY" UNDERLYING CAUSE **
+#        An `underlying` row with orig.coding = "ANY" means the definition accepts
+#        every underlying cause of death, so only the contributing codes decide
+#        whether a death counts.
+#
 #        ** HOW TO ADD OR CHANGE A DEFINITION **
 #        Do NOT edit this script. Edit `data-raw/icd_icd10_multicause_raw.csv`
 #        (one row per code or range), then re-run this script.
@@ -23,7 +28,8 @@
 #                                     contributing row of a cause_name, and left
 #                                     blank for "underlying" rows
 #          - orig.coding:             code or range as originally defined,
-#                                     e.g., "X40-X44", "X85", "T40.1"
+#                                     e.g., "X40-X44", "X85", "T40.1", or "ANY"
+#                                     (underlying rows only, see above)
 #          - description:             plain-language label for orig.coding
 #          - source:                  where the definition came from (URL, etc.)
 #        After re-running, update the version in DESCRIPTION and the rads
@@ -52,6 +58,11 @@ need_cols <- c("cause_name", "underlying_contributing", "contributing_logic",
 if(!identical(sort(names(icd10_multicause_raw)), sort(need_cols))){
   stop("icd_icd10_multicause_raw.csv must have exactly these columns: ", paste(need_cols, collapse = ", "))
 }
+
+# Standardize "ANY" (any underlying cause) to upper case, e.g., "any" >> "ANY"
+# is_any is a temporary helper column used by the checks below and the expansion step
+icd10_multicause_raw[, is_any := toupper(trimws(orig.coding)) %in% "ANY"] # %in% so NA gives FALSE, not NA
+icd10_multicause_raw[is_any == TRUE, orig.coding := "ANY"]
 if(anyNA(icd10_multicause_raw[, .(cause_name, underlying_contributing, orig.coding, description, source)])){
   stop("Missing values found in cause_name, underlying_contributing, orig.coding, description, or source")
 }
@@ -70,9 +81,23 @@ if(any(icd10_multicause_raw[underlying_contributing == "contributing", uniqueN(c
 if(any(icd10_multicause_raw[, uniqueN(underlying_contributing), by = cause_name]$V1 != 2)){
   stop("Every cause_name needs both underlying and contributing rows")
 }
+if(any(icd10_multicause_raw[underlying_contributing == "contributing"]$is_any)){
+  stop("orig.coding = 'ANY' is only allowed for underlying rows. A definition that ignores the\n",
+       "contributing causes belongs in data-raw/icd_other_causes_of_death_display.csv")
+}
+# a cause that accepts ANY underlying cause cannot also list specific underlying codes
+any_plus_codes <- icd10_multicause_raw[underlying_contributing == "underlying",
+                                       list(has_any = any(is_any), n_rows = .N),
+                                       by = cause_name][has_any == TRUE & n_rows > 1]
+if(nrow(any_plus_codes) > 0){
+  stop("orig.coding = 'ANY' must be the only underlying row for its cause_name. Check: ",
+       paste(any_plus_codes$cause_name, collapse = ", "))
+}
 
 # Expand ranges to individual codes ----
-icd10_multicause_raw[, icd := split.dash(orig.coding), by = 1:nrow(icd10_multicause_raw)]
+# "ANY" is kept as is because it is not an ICD-10 code or range for split.dash()
+icd10_multicause_raw[, icd := if (is_any) "ANY" else split.dash(orig.coding), by = 1:nrow(icd10_multicause_raw)]
+icd10_multicause_raw[, is_any := NULL] # helper column is no longer needed
 
 # Split codes so there is one per row
 splits <- max(lengths(strsplit(icd10_multicause_raw$icd, ", ")))

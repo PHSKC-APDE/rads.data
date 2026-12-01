@@ -290,8 +290,9 @@
 #' ICD-10 definitions of causes of death that are of interest for systematic
 #' analyses, but are not included in the CDC 113 Causes of Death
 #' ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
-#' It includes causes such as carbon monoxide deaths, drug related deaths, heat
-#' stress deaths, etc.
+#' It includes causes such as alcohol related deaths, drug related deaths, heat
+#' stress deaths, etc. Every cause is matched against the underlying cause of
+#' death only.
 #'
 #' One row per cause, with the `icd10` column summarizing the codes for each cause.
 #' [icd_other_causes_of_death] has the same information with one row per
@@ -323,7 +324,13 @@
 #' "CDC 113 COD" causes are not in the CSV because the script builds them from
 #' [icd_nchs113causes].
 #'
-#' @format A data.table with 12 rows and three variables:
+#' **`CO_Death` was removed in v1.0.29.** The DOH definition needs T58 (toxic
+#' effect of carbon monoxide) in a contributing cause field, and T58 is never an
+#' underlying cause. Matched against the underlying cause alone, `CO_Death`
+#' counted every suicide and homicide, whatever the mechanism. Carbon monoxide
+#' deaths are now in [icd10_multicause] (e.g., `"Carbon Monoxide"`).
+#'
+#' @format A data.table with 11 rows and three variables:
 #' - `cause.of.death`: name of the cause
 #' - `icd10`: the ICD-10 codes and code ranges that define the cause (e.g., `"T67, X30"`)
 #' - `source`: where the definition came from (`"CDC"`, `"DOH"`, or `"CDC 113 COD"`)
@@ -350,8 +357,9 @@
 #' ICD-10 definitions of causes of death that are of interest for systematic
 #' analyses, but are not included in the CDC 113 Causes of Death
 #' ([icd_nchs113causes]) or the injury matrix ([icd10_death_injury_matrix]).
-#' It includes causes such as carbon monoxide deaths, drug related deaths, heat
-#' stress deaths, etc.
+#' It includes causes such as alcohol related deaths, drug related deaths, heat
+#' stress deaths, etc. Every cause is matched against the underlying cause of
+#' death only.
 #'
 #' One row per 4-character ICD-10 code. [icd_other_causes_of_death_display] has
 #' the same information with one row per cause.
@@ -363,7 +371,7 @@
 #' [icd_other_causes_of_death_display] for details, including how the DOH codes were
 #' summarized.
 #'
-#' @format A data.table with 3,063 rows and four variables:
+#' @format A data.table with 2,423 rows and four variables:
 #' - `cause.of.death`: name of the cause
 #' - `orig.coding`: the code or code range from [icd_other_causes_of_death_display]
 #'   that includes `icd10` (e.g., `"F11.1-F11.5"`). Since v1.0.28, DOH codes are
@@ -636,14 +644,38 @@
 #' underlying cause (e.g., poisoning) and contributing cause (e.g., specific substance)
 #' must be present.
 #'
+#' @details
+#' **`"ANY"` underlying cause:** a definition can accept every underlying cause of
+#' death. It then has one `"underlying"` row with `icd10 == "ANY"` and
+#' `orig.coding == "ANY"`, and only its contributing codes decide whether a death
+#' counts. For example, `"Carbon Monoxide"` counts every death with T58 (toxic
+#' effect of carbon monoxide) in a contributing cause field. `"ANY"` is never used
+#' for contributing codes.
+#'
+#' **Carbon monoxide definitions** follow the WA DOH CHAT `CO_Death` definition,
+#' which splits carbon monoxide deaths (T58 in a contributing cause field) by
+#' the underlying cause:
+#' - `Carbon Monoxide`: any underlying cause (all carbon monoxide deaths)
+#' - `Carbon Monoxide Unintentional Fire`: X00-X09
+#' - `Carbon Monoxide Unintentional Non-Fire`: X47
+#' - `Carbon Monoxide Intentional`: X60-Y09, Y35, Y36
+#'
+#' CHAT also has an "Unknown" group: T58 with any other underlying cause. You
+#' can calculate it as `Carbon Monoxide` minus the sum of the three groups
+#' above, which do not overlap.
+#'
+#' These definitions replace `CO_Death` in [icd_other_causes_of_death], which was
+#' removed in v1.0.29 because it ignored the contributing causes.
+#'
 #' @format A data.table with one row per ICD-10 code per multicause death
 #'   definition, with seven columns:
 #'   - `cause_name`: name of the multicause death definition (e.g., `"Opioid"`)
 #'   - `underlying_contributing`: whether the code is an `"underlying"` or
 #'     `"contributing"` cause
-#'   - `icd10`: the expanded 4-character ICD-10 code (e.g., `"X400"`, `"T400"`)
+#'   - `icd10`: the expanded 4-character ICD-10 code (e.g., `"X400"`, `"T400"`),
+#'     or `"ANY"` for a definition that accepts any underlying cause
 #'   - `orig.coding`: the code or code range as originally specified in the
-#'     definition (e.g., `"X40-X44"`, `"T40.0"`). A 3-character code includes all
+#'     definition (e.g., `"X40-X44"`, `"T40.0"`, `"ANY"`). A 3-character code includes all
 #'     of its 4-character subcodes (e.g., `"X40"` includes `X400` through `X409`).
 #'   - `description`: a plain-language label for `orig.coding` (e.g.,
 #'     `"Unintentional poisoning"`, `"Heroin"`)
@@ -653,7 +685,9 @@
 #'
 #' @note Includes definitions for opioid-related (`Opioid`, `Heroin`,
 #'   `Natural Semisynthetic Opioid`, `Methadone`, `Synthetic Opioid`,
-#'   `Prescription Opioid`), `Cocaine`, `Psychostimulant`, and `Stimulant` deaths.
+#'   `Prescription Opioid`), `Cocaine`, `Psychostimulant`, `Stimulant`, and
+#'   carbon monoxide (`Carbon Monoxide`, `Carbon Monoxide Unintentional Fire`,
+#'   `Carbon Monoxide Unintentional Non-Fire`, `Carbon Monoxide Intentional`) deaths.
 #'   `Psychostimulant` matches the WA DOH definition (T43.6 only), whereas
 #'   `Stimulant` combines cocaine (T40.5) and psychostimulants with abuse
 #'   potential (T43.6).
@@ -668,6 +702,9 @@
 #'   - CDC National Vital Statistics System guidance on drug overdose deaths
 #'   and ICD-10 coding standards for mortality data.
 #'   - CDC MMWR stimulant overdose definition (rads issue #488)
+#'   - WA DOH CHAT "Special Code Sets" workbook, `CO_Death` worksheet (carbon
+#'   monoxide), which follows the CDC Environmental Public Health Tracking Network
+#'   Nationally Consistent Data Measures
 #'
 #' @references
 #' - [A Brief Introduction to ICD-10 Death Codes](https://github.com/PHSKC-APDE/rads.data/wiki/ICD-10)

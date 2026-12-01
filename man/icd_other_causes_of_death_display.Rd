@@ -5,7 +5,7 @@
 \alias{icd_other_causes_of_death_display}
 \title{Other Causes of Death (display)}
 \format{
-A data.table with 12 rows and three variables:
+A data.table with 11 rows and three variables:
 \itemize{
 \item \code{cause.of.death}: name of the cause
 \item \code{icd10}: the ICD-10 codes and code ranges that define the cause (e.g., \code{"T67, X30"})
@@ -25,8 +25,9 @@ icd_other_causes_of_death_display
 ICD-10 definitions of causes of death that are of interest for systematic
 analyses, but are not included in the CDC 113 Causes of Death
 (\link{icd_nchs113causes}) or the injury matrix (\link{icd10_death_injury_matrix}).
-It includes causes such as carbon monoxide deaths, drug related deaths, heat
-stress deaths, etc.
+It includes causes such as alcohol related deaths, drug related deaths, heat
+stress deaths, etc. Every cause is matched against the underlying cause of
+death only.
 
 One row per cause, with the \code{icd10} column summarizing the codes for each cause.
 \link{icd_other_causes_of_death} has the same information with one row per
@@ -59,6 +60,12 @@ includes \code{X400} to \code{X409}) and \code{F11.1} is the same as \code{F111}
 \verb{/data-raw/icd_other_causes_of_death.R}, which rebuilds both tables. The
 "CDC 113 COD" causes are not in the CSV because the script builds them from
 \link{icd_nchs113causes}.
+
+\strong{\code{CO_Death} was removed in v1.0.29.} The DOH definition needs T58 (toxic
+effect of carbon monoxide) in a contributing cause field, and T58 is never an
+underlying cause. Matched against the underlying cause alone, \code{CO_Death}
+counted every suicide and homicide, whatever the mechanism. Carbon monoxide
+deaths are now in \link{icd10_multicause} (e.g., \code{"Carbon Monoxide"}).
 }
 \references{
 \itemize{

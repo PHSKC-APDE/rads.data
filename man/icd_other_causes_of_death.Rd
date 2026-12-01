@@ -5,7 +5,7 @@
 \alias{icd_other_causes_of_death}
 \title{Other Causes of Death (long)}
 \format{
-A data.table with 3,063 rows and four variables:
+A data.table with 2,423 rows and four variables:
 \itemize{
 \item \code{cause.of.death}: name of the cause
 \item \code{orig.coding}: the code or code range from \link{icd_other_causes_of_death_display}
@@ -22,8 +22,9 @@ icd_other_causes_of_death
 ICD-10 definitions of causes of death that are of interest for systematic
 analyses, but are not included in the CDC 113 Causes of Death
 (\link{icd_nchs113causes}) or the injury matrix (\link{icd10_death_injury_matrix}).
-It includes causes such as carbon monoxide deaths, drug related deaths, heat
-stress deaths, etc.
+It includes causes such as alcohol related deaths, drug related deaths, heat
+stress deaths, etc. Every cause is matched against the underlying cause of
+death only.
 
 One row per 4-character ICD-10 code. \link{icd_other_causes_of_death_display} has
 the same information with one row per cause.
