@@ -33,6 +33,10 @@
 #
 #        - `version` is the edition of the manual used to define the list. The
 #          list has changed over time (C. diff was added in 2006, COVID-19 in 2020).
+#
+#        - `alias` (a shorter, public-facing name) and `cause_category` ('Chronic
+#          disease', 'Infectious disease', 'Injury/violence', or 'Other') are
+#          APDE additions, not from the NCHS manual.
 
 # Set up ----
   rm(list = ls())
@@ -43,13 +47,18 @@
                                   colClasses = "character", na.strings = c("", "NA"))
 
 # Checks ----
-  expected_cols <- c("cause.of.death", "icd10", "version", "notes")
+  expected_cols <- c("cause.of.death", "icd10", "version", "alias", "cause_category", "notes")
   if (!identical(names(icd_nchs52rankable_raw), expected_cols)) {
     stop("Columns must be exactly: ", paste(expected_cols, collapse = ", "))
   }
   if (nrow(icd_nchs52rankable_raw) != 52) stop("Expected 52 rankable causes, found ", nrow(icd_nchs52rankable_raw))
   if (anyDuplicated(icd_nchs52rankable_raw$cause.of.death) > 0) stop("Duplicate cause names")
-  if (anyNA(icd_nchs52rankable_raw[, .(cause.of.death, icd10, version)])) stop("Missing values in required columns")
+  if (anyDuplicated(icd_nchs52rankable_raw[, .(version, alias)]) > 0) stop("Duplicate aliases")
+  if (anyNA(icd_nchs52rankable_raw[, .(cause.of.death, icd10, version, alias, cause_category)])) stop("Missing values in required columns")
+  allowed_categories <- c("Chronic disease", "Infectious disease", "Injury/violence", "Other")
+  if (!all(icd_nchs52rankable_raw$cause_category %in% allowed_categories)) {
+    stop("cause_category must be one of: ", paste(allowed_categories, collapse = ", "))
+  }
 
 # Clean up white space ----
   rads::string_clean(icd_nchs52rankable_raw)
