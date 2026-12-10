@@ -156,10 +156,13 @@
 #' A leading `*` on a code (e.g., `*U03`) is how the CDC flags codes for
 #' terrorism-related causes.
 #'
-#' @format A data.table with 52 rows and four variables:
+#' @format A data.table with 52 rows and six variables:
 #' - `cause.of.death`: name of the rankable cause, as in the NCHS manual
 #' - `icd10`: the ICD-10 codes and ranges for the cause, as in the NCHS manual
 #' - `version`: edition of the NCHS manual that defines the list (`"2020"`)
+#' - `alias`: shortened version of `cause.of.death` appropriate for the public
+#' - `cause_category`: high-level categorization of rankable causes of death:
+#' 'Chronic disease', 'Infectious disease', 'Injury/violence', and 'Other'
 #' - `notes`: additional information, when relevant (otherwise `NA`)
 #'
 #' @source Created by `/data-raw/icd_nchs52rankable_raw.R` from Table B of

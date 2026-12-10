@@ -5,11 +5,14 @@
 \alias{icd_nchs52rankable_raw}
 \title{NCHS 52 Rankable Causes of Death (raw)}
 \format{
-A data.table with 52 rows and four variables:
+A data.table with 52 rows and six variables:
 \itemize{
 \item \code{cause.of.death}: name of the rankable cause, as in the NCHS manual
 \item \code{icd10}: the ICD-10 codes and ranges for the cause, as in the NCHS manual
 \item \code{version}: edition of the NCHS manual that defines the list (\code{"2020"})
+\item \code{alias}: shortened version of \code{cause.of.death} appropriate for the public
+\item \code{cause_category}: high-level categorization of rankable causes of death:
+'Chronic disease', 'Infectious disease', 'Injury/violence', and 'Other'
 \item \code{notes}: additional information, when relevant (otherwise \code{NA})
 }
 }
