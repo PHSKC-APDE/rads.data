@@ -5,9 +5,13 @@
 \alias{synthetic_chars}
 \title{Synthetic CHARS Data for Testing and Development}
 \format{
-A data.table with 8 columns and more than 250,000 rows:
+A data.table with 12 columns and more than 2,000,000 rows:
 \itemize{
 \item \strong{\code{seq_no}}: Unique patient-visit level identifier (one per row)
+\item \strong{\code{year}}: Calendar year of hospitalization
+\item \strong{\code{age}}: Age of hospitalized person
+\item \strong{\code{sex}}: Sex of hospitalized person
+\item \strong{\code{race}}: Race of hospitalized person, with Hispanic as a race
 \item \strong{\code{diag1}}: ICD-10-CM Primary diagnosis code
 \item \strong{\code{injury_nature_broad}}: injuries are defined by searching all available diagnosis fields on the
 hospital discharge record (there can be a maximum of 54 diagnosis fields
@@ -33,8 +37,7 @@ synthetic_chars
 \description{
 A synthetic dataset derived from real Comprehensive Hospital Abstract
 Reporting System (CHARS) data for use in testing and development. This
-privacy-safe dataset contains injury-related diagnosis data with an
-arbitrary categorical descriptor (temperament).
+privacy-safe dataset contains injury-related diagnosis.
 }
 \examples{
 library(data.table)

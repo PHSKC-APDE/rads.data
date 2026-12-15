@@ -1256,12 +1256,15 @@
 #' @description
 #' A synthetic dataset derived from real Comprehensive Hospital Abstract
 #' Reporting System (CHARS) data for use in testing and development. This
-#' privacy-safe dataset contains injury-related diagnosis data with an
-#' arbitrary categorical descriptor (temperament).
+#' privacy-safe dataset contains injury-related diagnosis.
 #'
-#' @format A data.table with 8 columns and more than 250,000 rows:
+#' @format A data.table with 12 columns and more than 2,000,000 rows:
 #'
 #' - **`seq_no`**: Unique patient-visit level identifier (one per row)
+#' - **`year`**: Calendar year of hospitalization
+#' - **`age`**: Age of hospitalized person
+#' - **`sex`**: Sex of hospitalized person
+#' - **`race`**: Race of hospitalized person, with Hispanic as a race
 #' - **`diag1`**: ICD-10-CM Primary diagnosis code
 #' - **`injury_nature_broad`**: injuries are defined by searching all available diagnosis fields on the
 #'    hospital discharge record (there can be a maximum of 54 diagnosis fields
